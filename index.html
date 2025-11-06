@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Embed Superset</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>html,body,iframe{height:100%;width:100%;margin:0;border:0}</style>
+  </head>
+  <body>
+    <iframe id="dash" title="Superset Dashboard"></iframe>
+    <script>
+      // Prompt once for the dashboard URL you’d normally open in the browser,
+      // e.g. http://localhost:8088/superset/dashboard/<slug-or-id>/
+      let url = localStorage.getItem("supersetEmbedUrl") || "";
+      if (!url) {
+        url = prompt("Paste your Superset dashboard URL (from the address bar):", "");
+        if (!url) { document.body.textContent = "No URL provided."; throw new Error("no url"); }
+        // hide Superset chrome
+        url += (url.includes("?") ? "&" : "?") + "standalone=1";
+        localStorage.setItem("supersetEmbedUrl", url);
+      }
+      document.getElementById("dash").src = url;
+    </script>
+  </body>
+</html>
