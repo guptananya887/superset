@@ -2,24 +2,41 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Embed Superset</title>
+    <title>Simulator Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>html,body,iframe{height:100%;width:100%;margin:0;border:0}</style>
+    <style>html,body,#dash{height:100%;width:100%;margin:0} #dash{border:0}</style>
+    <script src="https://unpkg.com/@superset-ui/embedded-sdk"></script>
   </head>
   <body>
-    <iframe id="dash" title="Superset Dashboard"></iframe>
+    <div id="dash"></div>
     <script>
-      // Prompt once for the dashboard URL you’d normally open in the browser,
-      // e.g. http://localhost:8088/superset/dashboard/<slug-or-id>/
-      let url = localStorage.getItem("supersetEmbedUrl") || "";
-      if (!url) {
-        url = prompt("Paste your Superset dashboard URL (from the address bar):", "");
-        if (!url) { document.body.textContent = "No URL provided."; throw new Error("no url"); }
-        // hide Superset chrome
-        url += (url.includes("?") ? "&" : "?") + "standalone=1";
-        localStorage.setItem("supersetEmbedUrl", url);
-      }
-      document.getElementById("dash").src = url;
+      (async () => {
+        const supersetDomain = "https://hezekiah-nonprobatory-jeni.ngrok-free.dev";
+        const tokenApi = "https://installation-proudly-rehabilitation-guardian.trycloudflare.com/guest-token";
+
+        const fetchGuestToken = async () => {
+          const r = await fetch(tokenApi, { credentials: "omit" });
+          if (!r.ok) throw new Error("Token API error " + r.status);
+          const { token } = await r.json();
+          if (!token) throw new Error("No token in response");
+          return token;
+        };
+
+        await window.supersetEmbeddedSdk.embedDashboard({
+          id: "14",                       // your Simulator dashboard ID
+          supersetDomain,                 // your public Superset URL (ngrok)
+          mountPoint: document.getElementById("dash"),
+          fetchGuestToken,
+          dashboardUiConfig: {
+            hideTitle: true,
+            filters: { visible: false },
+            urlParams: { standalone: "1" }
+          }
+        });
+      })().catch(err => {
+        console.error(err);
+        document.body.innerHTML = "<pre style='padding:16px;font:14px/1.4 monospace'>"+String(err)+"</pre>";
+      });
     </script>
   </body>
 </html>
